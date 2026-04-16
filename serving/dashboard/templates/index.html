@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content="5">
+  <title>Real-time Trade Analysis</title>
+  <style>
+    body { font-family: -apple-system, Helvetica, Arial, sans-serif; margin: 2rem; color: #222; }
+    h1 { margin-bottom: 0.25rem; }
+    .meta { color: #666; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+    th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid #eee; text-align: left; }
+    th { background: #fafafa; font-weight: 600; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .pill { display: inline-block; padding: 2px 8px; background: #eef; border-radius: 10px; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <h1>Real-time Trade Analysis</h1>
+  <div class="meta">Auto-refreshes every 5s · Source: Finnhub WebSocket</div>
+
+  <div class="grid">
+    <div>
+      <h2>Latest price per symbol</h2>
+      {% if summary %}
+      <table>
+        <tr><th>Symbol</th><th class="num">Price</th><th class="num">Volume</th><th>Trade time (UTC)</th></tr>
+        {% for r in summary %}
+        <tr>
+          <td><span class="pill">{{ r.symbol }}</span></td>
+          <td class="num">{{ "%.4f"|format(r.price) }}</td>
+          <td class="num">{{ "%.4f"|format(r.volume) }}</td>
+          <td>{{ r.trade_ts.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% else %}
+      <p>No trades yet. If markets are closed, crypto symbols like <code>BINANCE:BTCUSDT</code> should still flow.</p>
+      {% endif %}
+
+      <h2 style="margin-top:2rem;">Trade counts</h2>
+      <table>
+        <tr><th>Symbol</th><th class="num">Count</th></tr>
+        {% for r in totals %}
+        <tr><td>{{ r.symbol }}</td><td class="num">{{ r.n }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <div>
+      <h2>Last 50 trades</h2>
+      <table>
+        <tr><th>Symbol</th><th class="num">Price</th><th class="num">Volume</th><th>Trade time (UTC)</th></tr>
+        {% for r in recent %}
+        <tr>
+          <td>{{ r.symbol }}</td>
+          <td class="num">{{ "%.4f"|format(r.price) }}</td>
+          <td class="num">{{ "%.4f"|format(r.volume) }}</td>
+          <td>{{ r.trade_ts.strftime('%H:%M:%S') }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+</body>
+</html>
