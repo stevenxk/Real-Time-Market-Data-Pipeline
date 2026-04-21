@@ -20,7 +20,7 @@ services:
       MONGODB_COLLECTION: trades
       LOG_LEVEL: INFO
     volumes:
-      - ./realtime_ingestion/watchlist.json:/app/watchlist.json
+      - ./watchlist.json:/app/watchlist.json
       - ./realtime_ingestion/logs:/app/logs
     depends_on:
       mongodb:
@@ -51,36 +51,36 @@ services:
   # ==========================
   # News Ingestion (Zhengyang)
   # ==========================
-  # Placeholder: Uncomment and configure when news_ingestion service is ready
-  # news-ingestion:
-  #   build:
-  #     context: ./news_ingestion
-  #     dockerfile: Dockerfile
-  #   container_name: news-ingestion-service
-  #   env_file:
-  #     - .env
-  #   environment:
-  #     POSTGRES_HOST: postgres
-  #     LOG_LEVEL: INFO
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #   deploy:
-  #     resources:
-  #       limits:
-  #         cpus: '0.25'
-  #         memory: 256M
-  #       reservations:
-  #         cpus: '0.1'
-  #         memory: 128M
-  #   restart: unless-stopped
-  #   logging:
-  #     driver: "json-file"
-  #     options:
-  #       max-size: "10m"
-  #       max-file: "3"
-  #   networks:
-  #     - trading-network
+  news-ingestion:
+    build:
+      context: ./news_ingestion
+      dockerfile: Dockerfile
+    container_name: news-ingestion-service
+    env_file:
+      - .env
+    environment:
+      POSTGRES_URI: postgresql://postgres:postgres@postgres:5432/news
+    volumes:
+      - ./watchlist.json:/app/watchlist.json
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - trading-network
 
   # ==========================
   # Airflow Orchestrator (Yiheng)
