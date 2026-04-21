@@ -29,9 +29,14 @@ class Config:
         self._load_watchlist()
     
     def _load_watchlist(self):
-        """Load symbols from watchlist json (at PRJ root)."""
-        parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        watchlist_path = os.path.join(parent_dir, "watchlist.json")
+        """Load symbols from watchlist json (at PRJ root or current dir for Docker)."""
+        # Try current directory first (Docker mounts it here)
+        if os.path.exists("watchlist.json"):
+            watchlist_path = "watchlist.json"
+        else:
+            # Fall back to parent directory (local development)
+            parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            watchlist_path = os.path.join(parent_dir, "watchlist.json")
         
         if not os.path.exists(watchlist_path):
             raise FileNotFoundError(f"watchlist.json not found at {watchlist_path}")

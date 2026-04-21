@@ -59,7 +59,7 @@ services:
     env_file:
       - .env
     environment:
-      POSTGRES_URI: postgresql://postgres:postgres@postgres:5432/news
+      POSTGRES_URI: postgresql://trading_user:SecurePassword123@postgres:5432/trading_analytics
     volumes:
       - ./watchlist.json:/app/watchlist.json
     depends_on:
@@ -131,7 +131,7 @@ services:
     container_name: trading-mongodb
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: adminpassword
+      MONGO_INITDB_ROOT_PASSWORD: Adm!n590
     ports:
       - "27017:27017"
     volumes:
