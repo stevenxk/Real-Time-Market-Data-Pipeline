@@ -131,7 +131,7 @@ services:
     container_name: trading-mongodb
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: adminpassword
+      MONGO_INITDB_ROOT_PASSWORD: Adm!n590
     ports:
       - "27017:27017"
     volumes:
