@@ -22,7 +22,7 @@ POSTGRES_URI=postgresql://user:password@localhost:5432/news
 **2. Symbols** (`watchlist.json`)
 ```json
 {
-  "symbols": ["AAPL", "AMZN", "MSFT"]
+  "symbols": ["AAPL", "NVDA", "BINANCE:BTCUSDT"]
 }
 ```
 
