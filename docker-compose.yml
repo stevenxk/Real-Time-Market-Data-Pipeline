@@ -15,10 +15,10 @@ services:
     env_file:
       - .env
     environment:
-      MONGODB_URI: mongodb://admin:Adm!n590@mongodb:27017
-      MONGODB_DB: trading_data
-      MONGODB_COLLECTION: trades
-      LOG_LEVEL: INFO
+     - MONGODB_URI=mongodb://admin:adminpassword@mongodb:27017
+     - MONGODB_DB=trading_data
+     - MONGODB_COLLECTION=trades
+     - LOG_LEVEL=INFO
     volumes:
       - ./watchlist.json:/app/watchlist.json
       - ./realtime_ingestion/logs:/app/logs
