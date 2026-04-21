@@ -43,10 +43,3 @@ id SERIAL PRIMARY KEY, symbol VARCHAR(20), headline TEXT,
 source VARCHAR(100), url TEXT, timestamp TIMESTAMP, ingested_at TIMESTAMP
 ```
 
-## IMPORTANT: symbol mismatch
-
-Jack tracks:     AAPL, NVDA, BINANCE:BTCUSDT
-Zhanyang tracks: AAPL, AMZN, MSFT
-
-Only AAPL overlaps. event_windowing JOINs on symbol so non-overlapping
-symbols won't produce results. Team needs to align watchlists.
