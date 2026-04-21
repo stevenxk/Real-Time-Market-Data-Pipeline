@@ -34,11 +34,14 @@ class Config:
         self._load_watchlist()
     
     def _load_watchlist(self):
-        """Load symbols from watchlist json."""
-        if not os.path.exists("watchlist.json"):
-            raise FileNotFoundError("watchlist.json not found")
+        """Load symbols from watchlist json (at PRJ root)."""
+        parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        watchlist_path = os.path.join(parent_dir, "watchlist.json")
         
-        with open("watchlist.json", 'r') as f:
+        if not os.path.exists(watchlist_path):
+            raise FileNotFoundError(f"watchlist.json not found at {watchlist_path}")
+        
+        with open(watchlist_path, 'r') as f:
             watchlist_data = json.load(f)
         
         self.symbols = watchlist_data.get("symbols", [])

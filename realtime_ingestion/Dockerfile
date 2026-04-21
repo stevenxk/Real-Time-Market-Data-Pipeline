@@ -8,6 +8,7 @@ COPY requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY stream_trades.py config.py watchlist.json .
+COPY stream_trades.py config.py .
+COPY ../watchlist.json .
 
 CMD ["python", "stream_trades.py"]
