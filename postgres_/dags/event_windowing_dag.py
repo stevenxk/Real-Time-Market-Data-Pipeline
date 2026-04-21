@@ -1,14 +1,5 @@
-# dags/event_windowing_dag.py
-#
-# Covers requirement #1 (news-to-market reaction) and #2 (event-centered windows)
-# Reads from Zhanyang's "news" table + our "trade_bars_1m"
-# Task 1: build pre/post windows around each news article
-# Task 2: compute price_change_pct and volume_change_pct
-# Runs every 5 minutes
-
 import os, sys
 from datetime import datetime, timedelta
-
 from airflow import DAG
 from airflow.operators.python import PythonOperator
 
