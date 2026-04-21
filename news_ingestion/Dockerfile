@@ -9,6 +9,5 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY news_ingestion.py config.py .
-COPY ../watchlist.json .
 
 CMD ["python", "news_ingestion.py"]
