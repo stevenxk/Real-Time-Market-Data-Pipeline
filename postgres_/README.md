@@ -26,23 +26,7 @@ Yiheng:    queries PostgreSQL tables for analysis
 | 5 | Screening/Monitoring    | company_summary (company_summary DAG) |
 | 6 | Historical Replay       | MongoDB raw + PostgreSQL curated |
 
-## Files
 
-```
-init.sql                          — 5 tables (we use Zhanyang's news table directly)
-docker-compose-postgres.yml       — postgres container
-requirements-airflow.txt          — pymongo, psycopg2
-
-dags/
-  config.py                       — settings
-  trade_aggregation_dag.py        — mongo second-bars -> trade_bars_1m     (every 2min)
-  event_windowing_dag.py          — news + trade_bars -> windows/reactions (every 5min)
-  anomaly_detection_dag.py        — z-score anomaly flagging               (every 5min)
-  company_summary_dag.py          — per-symbol rollup                      (every 5min)
-
-scripts/
-  test_connection.py              — check connections
-```
 
 ## Data sources
 
