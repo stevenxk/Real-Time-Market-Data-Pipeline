@@ -4,7 +4,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: trading-config
-  namespace: default
+  namespace: team18
 data:
   MONGODB_URI: "mongodb://admin:Adm!n590@node0:27017,node1:27017,node2:27017/?replicaSet=rs0"
   MONGODB_DB: "trading_data"

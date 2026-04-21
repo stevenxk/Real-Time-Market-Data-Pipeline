@@ -1,25 +1,10 @@
 ---
-# Service to expose trade-streamer
-apiVersion: v1
-kind: Service
-metadata:
-  name: trade-streamer
-  namespace: default
-spec:
-  selector:
-    app: trade-streamer
-  ports:
-    - port: 8000
-      targetPort: 8000
-  type: ClusterIP
-
----
 # Deployment - runs trade-streamer on all 3 nodes
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: trade-streamer
-  namespace: default
+  namespace: team18
 spec:
   replicas: 3
   selector:
