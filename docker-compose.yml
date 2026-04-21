@@ -9,8 +9,8 @@ services:
   # ==========================
   trade-streamer:
     build:
-      context: ./realtime_ingestion
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: realtime_ingestion/Dockerfile
     container_name: finnhub-trade-streamer
     env_file:
       - .env
@@ -53,8 +53,8 @@ services:
   # ==========================
   news-ingestion:
     build:
-      context: ./news_ingestion
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: news_ingestion/Dockerfile
     container_name: news-ingestion-service
     env_file:
       - .env

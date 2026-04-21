@@ -1,16 +1,19 @@
 import os
 
+SYMBOLS = ["AAPL", "AMZN", "BINANCE:BTCUSDT"]
 
-SYMBOLS = ["AAPL", "NVDA", "BINANCE:BTCUSDT"]
 PG_CONN = {
     "host":     os.environ.get("POSTGRES_HOST", "postgres"),
     "port":     int(os.environ.get("POSTGRES_PORT", 5432)),
-    "dbname":   os.environ.get("POSTGRES_DB", "marketdb"),
-    "user":     os.environ.get("POSTGRES_USER", "pipeline"),
-    "password": os.environ.get("POSTGRES_PASSWORD", "pipeline"),
+    "dbname":   os.environ.get("POSTGRES_DB", "news"),
+    "user":     os.environ.get("POSTGRES_USER", "postgres"),
+    "password": os.environ.get("POSTGRES_PASSWORD", "postgres"),
 }
 
-MONGO_URI = os.environ.get("MONGO_URI", "mongodb://mongo:27017")
+MONGO_URI = os.environ.get(
+    "MONGO_URI",
+    "mongodb://admin:Adm!n590@mongodb:27017"
+)
 MONGO_DB  = os.environ.get("MONGO_DB", "trading_data")
 MONGO_TRADES_COLLECTION = "trades"
 
