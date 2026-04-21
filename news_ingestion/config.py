@@ -18,7 +18,7 @@ class Config:
         # Finnhub API
         self.finnhub_api_key = os.getenv("FINNHUB_API_KEY")
         if not self.finnhub_api_key:
-            raise ValueError("FINNHUB_API_KEY not set")
+            raise ValueError("FINNHUB_API_KEY not set in environment")
         self.finnhub_ws_url = "wss://ws.finnhub.io"
         
         # PostgreSQL
