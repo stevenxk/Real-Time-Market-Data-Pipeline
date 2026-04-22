@@ -1,33 +1,8 @@
-# dags/trade_aggregation_dag.py
-#
-# MongoDB trades (second-level OHLCV) -> PostgreSQL trade_bars_1m (minute-level)
-#
-# Jack already aggregates raw trades into per-second OHLCV bars in MongoDB.
-# This DAG re-aggregates those into 1-minute bars for PostgreSQL.
-#
-# Jack's MongoDB document:
-# {
-#     symbol: "AAPL",
-#     timestamp: 1713619320000,    (ms)
-#     open: 150.25,
-#     high: 150.45,
-#     low: 150.20,
-#     close: 150.40,
-#     volume: 1250000,
-#     trade_count: 342,
-#     ingested_at: ISODate(),
-#     source: "finnhub_websocket"
-# }
-#
-# Runs every 2 minutes
-
 import os, sys
 from datetime import datetime, timedelta, timezone
 from collections import defaultdict
-
 from airflow import DAG
 from airflow.operators.python import PythonOperator
-
 sys.path.insert(0, os.path.dirname(__file__))
 from config import PG_CONN, MONGO_URI, MONGO_DB, MONGO_TRADES_COLLECTION
 
