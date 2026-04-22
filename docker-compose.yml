@@ -15,7 +15,7 @@ services:
     env_file:
       - .env
     environment:
-     - MONGODB_URI=mongodb://admin:adminpassword@mongodb:27017
+     - MONGODB_URI=mongodb://admin:Adm!n590@mongodb:27017
      - MONGODB_DB=trading_data
      - MONGODB_COLLECTION=trades
      - LOG_LEVEL=INFO
@@ -49,32 +49,70 @@ services:
       - trading-network
 
   # ==========================
-  # News Ingestion (Zhengyang)
+  # Airflow Orchestrator (Yiheng)
   # ==========================
-  news-ingestion:
-    build:
-      context: ./news_ingestion
-      dockerfile: Dockerfile
-    container_name: news-ingestion-service
+  airflow:
+    image: apache/airflow:2.8.0-python3.11
+    container_name: airflow-orchestrator
     env_file:
       - .env
     environment:
-      FINNHUB_API_KEY: ${FINNHUB_API_KEY_NEWS}
-      POSTGRES_URI: postgresql://trading_user:SecurePassword123@postgres:5432/trading_news_db
-    volumes:
-      - ./watchlist.json:/app/watchlist.json
+      # Core Airflow Config
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__CORE__LOGS_FOLDER: /opt/airflow/logs
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'False'
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql://trading_user:SecurePassword123@postgres:5432/trading_news_db
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql://trading_user:SecurePassword123@postgres:5432/trading_news_db
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'False'
+      
+      # Webserver Config
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: 'True'
+      AIRFLOW__WEBSERVER__RBAC: 'True'
+      
+      # External Service Connections (for DAGs)
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: trading_user
+      POSTGRES_PASSWORD: SecurePassword123
+      POSTGRES_DB: trading_news_db
+      POSTGRES_PORT: '5432'
+      MONGODB_URI: mongodb://admin:Adm!n590@mongodb:27017
+      MONGODB_DB: trading_data
+      MONGODB_COLLECTION: trades
+    ports:
+      - "8080:8080"  # Airflow UI
     depends_on:
       postgres:
         condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    volumes:
+      - ./postgres_/dags:/opt/airflow/dags:ro  # DAGs mounted read-only
+      - ./postgres_/logs:/opt/airflow/logs
+      - airflow_data:/opt/airflow
     deploy:
       resources:
         limits:
-          cpus: '0.5'
-          memory: 512M
+          cpus: '1.0'
+          memory: 2G
         reservations:
-          cpus: '0.25'
-          memory: 256M
+          cpus: '0.5'
+          memory: 1G
     restart: unless-stopped
+    entrypoint: >
+      bash -c "
+        pip install -q -r /opt/airflow/dags/../requirements-airflow.txt &&
+        airflow db init &&
+        airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com 2>/dev/null || true &&
+        airflow webserver -p 8080 &
+        airflow scheduler
+      "
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
     logging:
       driver: "json-file"
       options:
@@ -82,47 +120,6 @@ services:
         max-file: "3"
     networks:
       - trading-network
-
-  # ==========================
-  # Airflow Orchestrator (Yiheng)
-  # ==========================
-  # Placeholder: Uncomment and configure when airflow_dags service is ready
-  # airflow:
-  #   build:
-  #     context: ./airflow_dags
-  #     dockerfile: Dockerfile
-  #   container_name: airflow-orchestrator
-  #   env_file:
-  #     - .env
-  #   environment:
-  #     POSTGRES_HOST: postgres
-  #     MONGO_URI: mongodb://admin:adminpassword@mongodb:27017
-  #   ports:
-  #     - "8080:8080"  # Airflow UI
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     mongodb:
-  #       condition: service_healthy
-  #   volumes:
-  #     - ./airflow_dags/dags:/airflow/dags
-  #     - ./airflow_dags/logs:/airflow/logs
-  #   deploy:
-  #     resources:
-  #       limits:
-  #         cpus: '1.0'
-  #         memory: 1G
-  #       reservations:
-  #         cpus: '0.5'
-  #         memory: 512M
-  #   restart: unless-stopped
-  #   logging:
-  #     driver: "json-file"
-  #     options:
-  #       max-size: "10m"
-  #       max-file: "3"
-  #   networks:
-  #     - trading-network
 
   # ==========================
   # Shared MongoDB
@@ -186,6 +183,8 @@ volumes:
   mongodb_config:
     driver: local
   postgres_data:
+    driver: local
+  airflow_data:
     driver: local
 
 networks:
