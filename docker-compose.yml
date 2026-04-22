@@ -59,7 +59,8 @@ services:
     env_file:
       - .env
     environment:
-      POSTGRES_URI: postgresql://trading_user:SecurePassword123@postgres:5432/trading_analytics
+      FINNHUB_API_KEY: ${FINNHUB_API_KEY_NEWS}
+      POSTGRES_URI: postgresql://trading_user:SecurePassword123@postgres:5432/trading_news_db
     volumes:
       - ./watchlist.json:/app/watchlist.json
     depends_on:
@@ -160,7 +161,7 @@ services:
     environment:
       POSTGRES_USER: trading_user
       POSTGRES_PASSWORD: SecurePassword123
-      POSTGRES_DB: trading_analytics
+      POSTGRES_DB: trading_news_db
     ports:
       - "5432:5432"
     volumes:
