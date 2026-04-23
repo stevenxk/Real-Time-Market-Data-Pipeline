@@ -1,0 +1,221 @@
+# Postgres on the cluster — reuses the LAB5 pattern (4 mounted volumes).
+# Before applying this file:
+#   1. Pick one node to host Postgres (e.g. node0) and create the 4 directories:
+#        sudo mkdir -p /var/data/postgres /var/data/hdd0 /var/data/hdd1 /var/data/sdd0
+#   2. Label that node so the pod and PVs land there:
+#        microk8s kubectl label node <node-name> node-role.kubernetes.io/postgres=
+#
+# Credentials:
+#   POSTGRES_USER / POSTGRES_DB come from the trading-config ConfigMap
+#   POSTGRES_PASSWORD comes from the trading-secrets Secret (populated from .env)
+
+---
+# ---- Persistent Volumes ------------------------------------------------------
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pg-postgres-pv
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 5Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /var/data/postgres
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: node-role.kubernetes.io/postgres
+              operator: Exists
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pg-hdd0-pv
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 2Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /var/data/hdd0
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: node-role.kubernetes.io/postgres
+              operator: Exists
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pg-hdd1-pv
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 2Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /var/data/hdd1
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: node-role.kubernetes.io/postgres
+              operator: Exists
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pg-sdd0-pv
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 2Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /var/data/sdd0
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: node-role.kubernetes.io/postgres
+              operator: Exists
+---
+# ---- Persistent Volume Claims ------------------------------------------------
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pg-postgres-pvc
+  namespace: team18
+  labels: { app: postgres }
+spec:
+  storageClassName: manual
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 5Gi }
+  volumeName: pg-postgres-pv
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pg-hdd0-pvc
+  namespace: team18
+  labels: { app: postgres }
+spec:
+  storageClassName: manual
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 2Gi }
+  volumeName: pg-hdd0-pv
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pg-hdd1-pvc
+  namespace: team18
+  labels: { app: postgres }
+spec:
+  storageClassName: manual
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 2Gi }
+  volumeName: pg-hdd1-pv
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pg-sdd0-pvc
+  namespace: team18
+  labels: { app: postgres }
+spec:
+  storageClassName: manual
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 2Gi }
+  volumeName: pg-sdd0-pv
+---
+# ---- Deployment --------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: team18
+  labels: { app: postgres }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }   # hostPath PV is RWO; avoid two pods racing for it
+  selector:
+    matchLabels: { app: postgres }
+  template:
+    metadata:
+      labels: { app: postgres }
+    spec:
+      nodeSelector:
+        node-role.kubernetes.io/postgres: ""
+      containers:
+        - name: postgres
+          image: postgres:16
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+              name: pg
+          env:
+            - name: TZ
+              value: America/New_York
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef: { name: trading-config, key: POSTGRES_USER }
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef: { name: trading-config, key: POSTGRES_DB }
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: trading-secrets, key: POSTGRES_PASSWORD }
+          volumeMounts:
+            - { name: postgresdata, mountPath: /var/lib/postgresql }
+            - { name: hdd0data,     mountPath: /data/hdd0 }
+            - { name: hdd1data,     mountPath: /data/hdd1 }
+            - { name: sdd0data,     mountPath: /data/sdd0 }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits:   { cpu: 1000m, memory: 1Gi }
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 30
+            periodSeconds: 30
+      volumes:
+        - name: postgresdata
+          persistentVolumeClaim: { claimName: pg-postgres-pvc }
+        - name: hdd0data
+          persistentVolumeClaim: { claimName: pg-hdd0-pvc }
+        - name: hdd1data
+          persistentVolumeClaim: { claimName: pg-hdd1-pvc }
+        - name: sdd0data
+          persistentVolumeClaim: { claimName: pg-sdd0-pvc }
+---
+# ---- Service -----------------------------------------------------------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: pg-service
+  namespace: team18
+  labels: { app: postgres }
+spec:
+  type: ClusterIP
+  selector: { app: postgres }
+  ports:
+    - name: pg
+      port: 5432
+      targetPort: pg
