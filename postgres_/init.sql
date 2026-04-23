@@ -1,5 +1,5 @@
-CREATE TABLE trade_bars_1m (
-    symbol       VARCHAR(10)    NOT NULL,
+CREATE TABLE IF NOT EXISTS trade_bars_1m (
+    symbol       VARCHAR(20)    NOT NULL,
     window_start TIMESTAMPTZ    NOT NULL,
     window_end   TIMESTAMPTZ    NOT NULL,
     open         NUMERIC(12,4),
@@ -11,12 +11,12 @@ CREATE TABLE trade_bars_1m (
     trade_count  INTEGER,
 PRIMARY KEY (symbol, window_start)
 );
-CREATE INDEX idx_bars_symbol_time
+CREATE INDEX IF NOT EXISTS idx_bars_symbol_time
 ON trade_bars_1m (symbol, window_start DESC);
-CREATE INDEX idx_bars_time
+CREATE INDEX IF NOT EXISTS idx_bars_time
 ON trade_bars_1m (window_start DESC);
 
-CREATE TABLE news_event_windows (
+CREATE TABLE IF NOT EXISTS news_event_windows (
     id           SERIAL,
     news_id      INTEGER       NOT NULL,   -- FK to news.id
     symbol       VARCHAR(20)   NOT NULL,
@@ -28,11 +28,11 @@ CREATE TABLE news_event_windows (
     bar_count    INTEGER,
 CONSTRAINT uq_event_window UNIQUE (news_id, phase)
 );
-CREATE INDEX idx_ew_news_id ON news_event_windows (news_id);
-CREATE INDEX idx_ew_symbol  ON news_event_windows (symbol, published_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ew_news_id ON news_event_windows (news_id);
+CREATE INDEX IF NOT EXISTS idx_ew_symbol  ON news_event_windows (symbol, published_at DESC);
 
 
-CREATE TABLE news_reactions (
+CREATE TABLE IF NOT EXISTS news_reactions (
     news_id           INTEGER PRIMARY KEY,  -- one reaction per news article
     symbol            VARCHAR(20)  NOT NULL,
     headline          TEXT,
@@ -45,12 +45,12 @@ CREATE TABLE news_reactions (
     volume_change_pct NUMERIC(8,4),
     created_at        TIMESTAMPTZ DEFAULT NOW()
 );
-CREATE INDEX idx_reactions_symbol
+CREATE INDEX IF NOT EXISTS idx_reactions_symbol
 ON news_reactions (symbol, published_at DESC);
-CREATE INDEX idx_reactions_time
+CREATE INDEX IF NOT EXISTS idx_reactions_time
 ON news_reactions (published_at DESC);
 
-CREATE TABLE anomaly_alerts (
+CREATE TABLE IF NOT EXISTS anomaly_alerts (
     id                  SERIAL PRIMARY KEY,
     news_id             INTEGER,            -- FK to news.id
     symbol              VARCHAR(20)  NOT NULL,
@@ -62,13 +62,13 @@ CREATE TABLE anomaly_alerts (
     z_score             NUMERIC(8,4),
     detected_at         TIMESTAMPTZ DEFAULT NOW()
 );
-CREATE INDEX idx_anomaly_symbol
+CREATE INDEX IF NOT EXISTS idx_anomaly_symbol
 ON anomaly_alerts (symbol, detected_at DESC);
-CREATE INDEX idx_anomaly_zscore
+CREATE INDEX IF NOT EXISTS idx_anomaly_zscore
 ON anomaly_alerts (z_score DESC);
 
 
-CREATE TABLE company_summary (
+CREATE TABLE IF NOT EXISTS company_summary (
     symbol            VARCHAR(20)  NOT NULL,
     summary_time      TIMESTAMPTZ  NOT NULL,
     last_price        NUMERIC(12,4),
@@ -79,4 +79,4 @@ CREATE TABLE company_summary (
     anomaly_count_4h  INTEGER,
 PRIMARY KEY (symbol, summary_time)
 );
-CREATE INDEX idx_summary_time ON company_summary (summary_time DESC);
+CREATE INDEX IF NOT EXISTS idx_summary_time ON company_summary (summary_time DESC);

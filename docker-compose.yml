@@ -76,8 +76,11 @@ services:
       POSTGRES_PASSWORD: SecurePassword123
       POSTGRES_DB: trading_news_db
       POSTGRES_PORT: '5432'
+      POSTGRES_URI: postgresql://trading_user:SecurePassword123@postgres:5432/trading_news_db
       MONGODB_URI: mongodb://admin:Adm!n590@mongodb:27017
+      MONGO_URI: mongodb://admin:Adm!n590@mongodb:27017
       MONGODB_DB: trading_data
+      MONGO_DB: trading_data
       MONGODB_COLLECTION: trades
     ports:
       - "8080:8080"  # Airflow UI
@@ -89,6 +92,7 @@ services:
     volumes:
       - ./postgres_/dags:/opt/airflow/dags:ro  # DAGs mounted read-only
       - ./postgres_/logs:/opt/airflow/logs
+      - ./postgres_/requirements-airflow.txt:/tmp/requirements-airflow.txt:ro
       - airflow_data:/opt/airflow
     deploy:
       resources:
@@ -101,9 +105,9 @@ services:
     restart: unless-stopped
     entrypoint: >
       bash -c "
-        pip install -q -r /opt/airflow/dags/../requirements-airflow.txt &&
+        pip install -q -r /tmp/requirements-airflow.txt &&
         airflow db init &&
-        airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com 2>/dev/null || true &&
+        (airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com 2>/dev/null || true) &&
         airflow webserver -p 8080 &
         airflow scheduler
       "
@@ -163,6 +167,7 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./postgres_/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     deploy:
       resources:
         limits:
