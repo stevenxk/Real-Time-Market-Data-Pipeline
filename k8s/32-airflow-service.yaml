@@ -1,3 +1,4 @@
+# Exposes the Airflow UI on port 30080 of any cluster node.
 apiVersion: v1
 kind: Service
 metadata:
@@ -8,6 +9,7 @@ spec:
   selector:
     app: airflow
   ports:
-    - port: 8080
-      targetPort: 8080
+    - name: http
+      port: 8080
+      targetPort: http
       nodePort: 30080

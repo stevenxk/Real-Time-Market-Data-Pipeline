@@ -1,0 +1,56 @@
+# Trade streamer: Finnhub WebSocket -> MongoDB (replica set from LAB6).
+# 1 replica — a single WebSocket subscription is enough for the current watchlist.
+# Can be scaled by giving each pod a different watchlist slice if needed later.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trade-streamer
+  namespace: team18
+  labels:
+    app: trade-streamer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trade-streamer
+  template:
+    metadata:
+      labels:
+        app: trade-streamer
+    spec:
+      containers:
+        - name: trade-streamer
+          image: localhost:32000/trade-streamer:latest
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: trading-config
+            - secretRef:
+                name: trading-secrets
+          volumeMounts:
+            - name: watchlist
+              mountPath: /app/watchlist.json
+              subPath: watchlist.json
+              readOnly: true
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - "pgrep -f stream_trades.py"
+            initialDelaySeconds: 30
+            periodSeconds: 20
+      volumes:
+        - name: watchlist
+          configMap:
+            name: trade-watchlist
+            items:
+              - key: watchlist.json
+                path: watchlist.json

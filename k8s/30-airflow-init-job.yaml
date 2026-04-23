@@ -1,0 +1,40 @@
+# One-shot Job: initialises the Airflow metadata DB and creates the admin user.
+# Run AFTER postgres-init has created the `airflow` database.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: airflow-init
+  namespace: team18
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: airflow-init
+          image: localhost:32000/airflow-dags:latest
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: trading-config
+            - secretRef:
+                name: trading-secrets
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -e
+              airflow db init
+              airflow users create \
+                --username admin \
+                --password admin \
+                --firstname Team18 \
+                --lastname Admin \
+                --role Admin \
+                --email team18@duke.edu || true
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"

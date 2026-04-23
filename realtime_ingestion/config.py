@@ -15,10 +15,10 @@ class Config:
         if os.path.exists(env_path):
             load_dotenv(env_path)
         
-        # Finnhub API
-        self.finnhub_api_key = os.getenv("FINNHUB_API_KEY")
+        # Finnhub API (trade-side key — separate from news-side to share rate limit)
+        self.finnhub_api_key = os.getenv("FINNHUB_API_KEY_TRADE")
         if not self.finnhub_api_key:
-            raise ValueError("FINNHUB_API_KEY not set")
+            raise ValueError("FINNHUB_API_KEY_TRADE not set")
         self.finnhub_ws_url = "wss://ws.finnhub.io"
         
         # MongoDB

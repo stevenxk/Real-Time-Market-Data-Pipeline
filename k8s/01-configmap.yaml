@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trading-config
+  namespace: team18
+data:
+  # ---- MongoDB (non-secret parts; password lives in the Secret) ----
+  MONGODB_DB: "trading_data"
+  MONGODB_COLLECTION: "trades"
+  MONGO_DB: "trading_data"            # alias read by postgres_/dags/config.py
+
+  # ---- PostgreSQL (non-secret parts; password lives in the Secret) ----
+  POSTGRES_HOST: "pg-service.team18.svc.cluster.local"
+  POSTGRES_PORT: "5432"
+  POSTGRES_USER: "postgres"
+  POSTGRES_DB: "news"                 # default DB that the DAGs read/write
+  POSTGRES_DB_NEWS: "news"
+  POSTGRES_DB_AIRFLOW: "airflow"
+
+  # ---- Airflow core ----
+  AIRFLOW__CORE__EXECUTOR: "LocalExecutor"
+  AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+  AIRFLOW__CORE__DAGS_FOLDER: "/opt/airflow/dags"
+  AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "True"

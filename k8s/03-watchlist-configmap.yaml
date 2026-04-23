@@ -1,0 +1,19 @@
+# Watchlist of symbols for trade-streamer.
+# To change the watchlist:
+#   - Edit PRJ/watchlist.json (source of truth, also used by docker-compose)
+#   - Run `make watchlist` in k8s/ to regenerate this ConfigMap in the cluster
+# (Or edit this file directly and `kubectl apply -f`.)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trade-watchlist
+  namespace: team18
+data:
+  watchlist.json: |
+    {
+      "symbols": [
+        "AAPL",
+        "NVDA",
+        "BINANCE:BTCUSDT"
+      ]
+    }
