@@ -21,7 +21,8 @@ spec:
         - name: webserver
           image: localhost:32000/airflow-dags:latest
           imagePullPolicy: Always
-          command: ["airflow", "webserver", "--port", "8080"]
+          command: ["airflow"]
+          args: ["webserver"]
           ports:
             - name: http
               containerPort: 8080
@@ -53,7 +54,8 @@ spec:
         - name: scheduler
           image: localhost:32000/airflow-dags:latest
           imagePullPolicy: Always
-          command: ["airflow", "scheduler"]
+          command: ["airflow"]
+          args: ["scheduler"]
           envFrom:
             - configMapRef:
                 name: trading-config

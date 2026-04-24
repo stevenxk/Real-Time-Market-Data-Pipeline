@@ -6,8 +6,10 @@ FROM apache/airflow:2.8.1-python3.11
 USER airflow
 
 COPY postgres_/requirements-airflow.txt /tmp/requirements-airflow.txt
-RUN pip install --no-cache-dir -r /tmp/requirements-airflow.txt \
+RUN grep -v '^pymongo==' /tmp/requirements-airflow.txt > /tmp/requirements-airflow-constrained.txt \
     && pip install --no-cache-dir \
+        --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.8.1/constraints-3.11.txt" \
+        -r /tmp/requirements-airflow-constrained.txt \
         apache-airflow-providers-mongo \
         apache-airflow-providers-postgres
 
